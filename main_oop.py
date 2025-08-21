@@ -1,19 +1,11 @@
 """
-Expense Tracker (Tkinter) — Refactored, OOP, deploy-ready
+Expense Tracker (Tkinter)
 
 Features
 - OOP architecture with ExpenseTrackerApp class
-- Robust validation and friendlier errors
 - Search, month filter, sortable table, delete row, CSV export
 - Responsive grid layout and ttk styling
-- Safe CSV path (Documents folder by default)
-
-Run from source:
-    python main_oop.py
-
-Build to executable (see README and build scripts in this folder):
-    Windows: build_windows.bat
-    macOS:   bash build_mac.sh
+- Safe CSV path
 """
 from __future__ import annotations
 
@@ -29,9 +21,9 @@ from tkinter import ttk, messagebox
 from tkcalendar import DateEntry
 
 
-# ----------------------------
+
 # Data Model
-# ----------------------------
+
 @dataclass
 class Expense:
     item: str
@@ -53,9 +45,9 @@ class Expense:
         ]
 
 
-# ----------------------------
+
 # Application
-# ----------------------------
+
 class ExpenseTrackerApp:
     COLUMNS = ("Item", "Quantity", "Unit Cost", "Total", "Date")
 
@@ -81,7 +73,7 @@ class ExpenseTrackerApp:
         self._load_data()
         self._refresh_table()
 
-    # ---------- Styles ----------
+    # Styles
     def _build_styles(self) -> None:
         style = ttk.Style()
         try:
@@ -94,7 +86,7 @@ class ExpenseTrackerApp:
         style.configure("Treeview", rowheight=28, font=("Perpetua", 12))
         style.configure("Treeview.Heading", font=("Perpetua", 12, "bold"))
 
-    # ---------- UI ----------
+    #UI
     def _build_ui(self) -> None:
         self.master.grid_columnconfigure(0, weight=1)
         self.master.grid_rowconfigure(3, weight=1)
@@ -186,7 +178,7 @@ class ExpenseTrackerApp:
         export_btn = ttk.Button(actions, text="Export CSV", command=self._save_data)
         export_btn.grid(row=0, column=1, padx=6)
 
-    # ---------- Helpers ----------
+    #Helpers
     def _ensure_search_placeholder(self, clear_only: bool = False) -> None:
         if clear_only:
             if self.search_var.get() == "Search items…":
@@ -205,7 +197,7 @@ class ExpenseTrackerApp:
         self.cost_var.set("")
         self.date_entry.set_date(datetime.today())
 
-    # ---------- Data I/O ----------
+    #Data I/O
     def _load_data(self) -> None:
         # Ensure parent directory exists
         os.makedirs(os.path.dirname(self.data_file), exist_ok=True) if os.path.dirname(self.data_file) else None
@@ -252,7 +244,7 @@ class ExpenseTrackerApp:
         except Exception as e:
             messagebox.showerror("Save Error", f"Failed to save data: {e}")
 
-    # ---------- UI Events ----------
+    #UI Events
     def _on_add(self) -> None:
         item = self.item_var.get().strip()
         if not item or item == "Search items…":
@@ -312,7 +304,7 @@ class ExpenseTrackerApp:
         self._refresh_table()
         self._save_data()
 
-    # ---------- Table Handling ----------
+    #Table Handling
     def _refresh_table(self) -> None:
         for row in self.tree.get_children():
             self.tree.delete(row)
@@ -347,7 +339,7 @@ class ExpenseTrackerApp:
         self._refresh_table()
         self.tree.heading(col, command=lambda c=col: self._sort_by(c, not reverse))
 
-    # ---------- Analysis ----------
+    #Analysis
     def _analyse(self, month_filter: Optional[str]) -> None:
         if not self.expenses:
             messagebox.showinfo("No Data", "No items to analyze.")
@@ -391,11 +383,8 @@ class ExpenseTrackerApp:
         plt.show()
 
 
-# ----------------------------
 # Entrypoint
-# ----------------------------
 def default_data_path() -> str:
-    # Save in Documents by default so it's always writable
     docs = os.path.join(os.path.expanduser("~"), "Documents")
     return os.path.join(docs, "ExpenseTrackerData.csv")
 
@@ -408,7 +397,7 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        # In case Tk is not initialized or other fatal errors
+        # In case Tk is not initialized
         try:
             messagebox.showerror("Fatal Error", f"An unexpected error occurred and the app will close.\n\n{exc}")
         except Exception:
